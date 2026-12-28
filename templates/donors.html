@@ -26,6 +26,7 @@
             <th>Last Donation</th>
             <th>City</th>
             <th>Availability</th>
+            <th>Action</th>
         </tr>
 
         {% for donor in donors %}
@@ -58,6 +59,11 @@
 
     </form>
 
+</td>
+<td>
+    <a href="{{ url_for('donor_details', donor_id=donor.donor_id) }}">
+        View Details
+    </a>
 </td>
         </tr>
         {% endfor %}

@@ -279,6 +279,145 @@ def donors():
 
     flash("Database connection failed!", "danger")
     return redirect(url_for("dashboard"))
+@app.route("/donor-details/<int:donor_id>")
+def donor_details(donor_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor(dictionary=True)
+
+        try:
+            cursor.execute(
+                "SELECT * FROM donors WHERE donor_id = %s",
+                (donor_id,)
+            )
+
+            donor = cursor.fetchone()
+
+            if donor:
+                return render_template(
+                    "donor_details.html",
+                    donor=donor
+                )
+
+            flash("Donor not found!", "danger")
+            return redirect(url_for("donors"))
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("donors"))
+
+@app.route("/edit-donor/<int:donor_id>", methods=["GET", "POST"])
+def edit_donor(donor_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor(dictionary=True)
+
+        try:
+            if request.method == "POST":
+
+                full_name = request.form["full_name"].strip()
+                phone = request.form["phone"].strip()
+                email = request.form.get("email", "").strip()
+                blood_group = request.form["blood_group"]
+                date_of_birth = request.form.get("date_of_birth") or None
+                last_donation_date = request.form.get("last_donation_date") or None
+                city = request.form.get("city", "").strip()
+
+                cursor.execute("""
+                    UPDATE donors
+                    SET full_name = %s,
+                        phone = %s,
+                        email = %s,
+                        blood_group = %s,
+                        date_of_birth = %s,
+                        last_donation_date = %s,
+                        city = %s
+                    WHERE donor_id = %s
+                """, (
+                    full_name, phone, email or None,
+                    blood_group, date_of_birth,
+                    last_donation_date, city, donor_id
+                ))
+
+                connection.commit()
+
+                flash("Donor details updated successfully!", "success")
+                return redirect(url_for("donor_details", donor_id=donor_id))
+
+            cursor.execute(
+                "SELECT * FROM donors WHERE donor_id = %s",
+                (donor_id,)
+            )
+
+            donor = cursor.fetchone()
+
+            if donor:
+                return render_template(
+                    "edit_donor.html",
+                    donor=donor
+                )
+
+            flash("Donor not found!", "danger")
+            return redirect(url_for("donors"))
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("donors"))
+
+@app.route("/delete-donor/<int:donor_id>", methods=["POST"])
+def delete_donor(donor_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(
+                "DELETE FROM donors WHERE donor_id = %s",
+                (donor_id,)
+            )
+
+            connection.commit()
+
+            if cursor.rowcount > 0:
+                flash("Donor deleted successfully!", "success")
+            else:
+                flash("Donor not found!", "danger")
+
+        except Exception as e:
+            connection.rollback()
+            print("Delete Donor Error:", e)
+            flash("Unable to delete donor!", "danger")
+
+        finally:
+            cursor.close()
+            connection.close()
+
+        return redirect(url_for("donors"))
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("donors"))
+
 @app.route("/search-donors", methods=["GET", "POST"])
 def search_donors():
 
@@ -449,6 +588,51 @@ def blood_requests():
 
     flash("Database connection failed!", "danger")
     return redirect(url_for("dashboard"))
+
+@app.route("/search-requests", methods=["GET", "POST"])
+def search_requests():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    request_list = []
+
+    if request.method == "POST":
+
+        blood_group = request.form.get("blood_group", "").strip()
+        city = request.form.get("city", "").strip()
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor(dictionary=True)
+
+            try:
+                query = """
+                    SELECT * FROM blood_requests
+                    WHERE blood_group = %s
+                """
+
+                values = [blood_group]
+
+                if city:
+                    query += " AND city LIKE %s"
+                    values.append("%" + city + "%")
+
+                query += " ORDER BY request_id DESC"
+
+                cursor.execute(query, tuple(values))
+                request_list = cursor.fetchall()
+
+            finally:
+                cursor.close()
+                connection.close()
+
+    return render_template(
+        "search_requests.html",
+        requests=request_list
+    )
+
 @app.route("/add-camp", methods=["GET", "POST"])
 def add_camp():
 

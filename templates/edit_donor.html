@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Donor</title>
+</head>
+<body>
+
+    <h1>Edit Donor Details</h1>
+
+    <form method="POST">
+
+        <label>Full Name</label>
+        <input type="text" name="full_name"
+               value="{{ donor.full_name }}" required>
+        <br><br>
+
+        <label>Phone</label>
+        <input type="text" name="phone"
+               value="{{ donor.phone }}" required>
+        <br><br>
+
+        <label>Email</label>
+        <input type="email" name="email"
+               value="{{ donor.email or '' }}">
+        <br><br>
+
+        <label>Blood Group</label>
+        <select name="blood_group" required>
+            {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                <option value="{{ group }}"
+                    {% if donor.blood_group == group %}selected{% endif %}>
+                    {{ group }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label>Date of Birth</label>
+        <input type="date" name="date_of_birth"
+               value="{{ donor.date_of_birth or '' }}">
+        <br><br>
+
+        <label>Last Donation Date</label>
+        <input type="date" name="last_donation_date"
+               value="{{ donor.last_donation_date or '' }}">
+        <br><br>
+
+        <label>City</label>
+        <input type="text" name="city"
+               value="{{ donor.city or '' }}">
+        <br><br>
+
+        <button type="submit">Update Donor</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('donor_details', donor_id=donor.donor_id) }}">
+        Back to Donor Details
+    </a>
+
+</body>
+</html>
