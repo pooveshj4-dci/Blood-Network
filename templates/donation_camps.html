@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation Camps</title>
+</head>
+
+<body>
+
+    <h1>Donation Camps</h1>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+    <hr>
+
+    {% if camps %}
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Camp ID</th>
+            <th>Camp Name</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Organizer</th>
+            <th>Contact Number</th>
+            <th>Status</th>
+        </tr>
+
+        {% for camp in camps %}
+
+        <tr>
+            <td>{{ camp.camp_id }}</td>
+            <td>{{ camp.camp_name }}</td>
+            <td>{{ camp.location }}</td>
+            <td>{{ camp.camp_date }}</td>
+            <td>{{ camp.organizer }}</td>
+            <td>{{ camp.contact_number }}</td>
+            <td>
+
+    <form method="POST"
+          action="{{ url_for('update_camp_status', camp_id=camp.camp_id) }}">
+
+        <select name="camp_status">
+
+            <option value="Upcoming"
+                {% if camp.camp_status == 'Upcoming' %}selected{% endif %}>
+                Upcoming
+            </option>
+
+            <option value="Completed"
+                {% if camp.camp_status == 'Completed' %}selected{% endif %}>
+                Completed
+            </option>
+
+            <option value="Cancelled"
+                {% if camp.camp_status == 'Cancelled' %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+
+        <button type="submit">Update</button>
+
+    </form>
+
+</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+    <p>No Donation Camps Available.</p>
+
+    {% endif %}
+
+</body>
+</html>

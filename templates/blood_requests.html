@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Requests</title>
+</head>
+
+<body>
+
+    <h1>Blood Requests</h1>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+    <hr>
+
+    {% if requests %}
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Request ID</th>
+            <th>Patient Name</th>
+            <th>Blood Group</th>
+            <th>Units Required</th>
+            <th>Hospital</th>
+            <th>City</th>
+            <th>Contact</th>
+            <th>Status</th>
+        </tr>
+
+        {% for item in requests %}
+
+        <tr>
+            <td>{{ item.request_id }}</td>
+            <td>{{ item.patient_name }}</td>
+            <td>{{ item.blood_group }}</td>
+            <td>{{ item.units_required }}</td>
+            <td>{{ item.hospital_name }}</td>
+            <td>{{ item.city }}</td>
+            <td>{{ item.contact_number }}</td>
+            <td>
+
+    <form method="POST"
+          action="{{ url_for('update_request_status', request_id=item.request_id) }}">
+
+        <select name="request_status">
+
+            <option value="Pending"
+                {% if item.request_status == 'Pending' %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="Completed"
+                {% if item.request_status == 'Completed' %}selected{% endif %}>
+                Completed
+            </option>
+
+            <option value="Cancelled"
+                {% if item.request_status == 'Cancelled' %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+
+        <button type="submit">Update</button>
+
+    </form>
+
+</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    {% else %}
+
+        <p>No blood requests available.</p>
+
+    {% endif %}
+
+</body>
+</html>

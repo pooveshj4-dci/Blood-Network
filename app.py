@@ -1,6 +1,8 @@
 from flask import Flask
 from config import SECRET_KEY
 from database import get_db_connection
+from flask import render_template, request, redirect, url_for, flash, session
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -12,8 +14,6 @@ def home():
     <h1>Smart Blood Network</h1>
     <p>Welcome to Blood Donation Management System</p>
     """
-
-
 @app.route("/test-db")
 def test_database():
     connection = get_db_connection()
@@ -23,7 +23,588 @@ def test_database():
         return "MySQL Database Connected Successfully!"
 
     return "Database Connection Failed!"
+@app.route("/register", methods=["GET", "POST"])
+def register():
 
+    if request.method == "POST":
+
+        full_name = request.form["full_name"]
+        email = request.form["email"]
+        password = request.form["password"]
+
+        hashed_password = generate_password_hash(password)
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor()
+
+            try:
+                query = """
+                    INSERT INTO users (full_name, email, password)
+                    VALUES (%s, %s, %s)
+                """
+
+                cursor.execute(
+                    query,
+                    (full_name, email, hashed_password)
+                )
+
+                connection.commit()
+
+                flash("Registration Successful!", "success")
+                return redirect(url_for("login"))
+
+            except Exception as e:
+                connection.rollback()
+                flash("Email already exists!", "danger")
+
+            finally:
+                cursor.close()
+                connection.close()
+
+        else:
+            flash("Database connection failed!", "danger")
+
+    return render_template("register.html")
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        email = request.form["email"]
+        password = request.form["password"]
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor(dictionary=True)
+
+            try:
+                cursor.execute(
+                    "SELECT * FROM users WHERE email = %s",
+                    (email,)
+                )
+
+                user = cursor.fetchone()
+
+                if user and check_password_hash(user["password"], password):
+
+                    session["user_id"] = user["user_id"]
+                    session["full_name"] = user["full_name"]
+                    session["role"] = user["role"]
+
+                    return redirect(url_for("dashboard"))
+
+                else:
+                    flash("Invalid email or password!", "danger")
+
+            finally:
+                cursor.close()
+                connection.close()
+
+        else:
+            flash("Database connection failed!", "danger")
+
+    return render_template("login.html")
+
+@app.route("/dashboard")
+def dashboard():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+
+        cursor = connection.cursor(dictionary=True)
+
+        try:
+            # Total Donors
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM donors"
+            )
+            total_donors = cursor.fetchone()["total"]
+
+            # Blood Group Statistics
+            cursor.execute("""
+                SELECT blood_group, COUNT(*) AS total
+                FROM donors
+                GROUP BY blood_group
+                ORDER BY blood_group
+            """)
+            blood_group_stats = cursor.fetchall()
+
+            # Available Donors
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM donors WHERE availability = TRUE"
+            )
+            available_donors = cursor.fetchone()["total"]
+
+            # Total Blood Requests
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM blood_requests"
+            )
+            total_requests = cursor.fetchone()["total"]
+
+            # Pending Requests
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM blood_requests WHERE request_status = 'Pending'"
+            )
+            pending_requests = cursor.fetchone()["total"]
+
+            # Total Donation Camps
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM donation_camps"
+            )
+            total_camps = cursor.fetchone()["total"]
+
+            # Upcoming Camps
+            cursor.execute(
+                "SELECT COUNT(*) AS total FROM donation_camps WHERE camp_status = 'Upcoming'"
+            )
+            upcoming_camps = cursor.fetchone()["total"]
+
+            return render_template(
+                "dashboard.html",
+                full_name=session["full_name"],
+                role=session["role"],
+                total_donors=total_donors,
+                available_donors=available_donors,
+                total_requests=total_requests,
+                pending_requests=pending_requests,
+                total_camps=total_camps,
+                upcoming_camps=upcoming_camps,
+                blood_group_stats=blood_group_stats
+            )
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("login"))
+
+    return redirect(url_for("login"))
+@app.route("/logout")
+def logout():
+
+    session.clear()
+
+    flash("You have been logged out successfully!", "success")
+
+    return redirect(url_for("login"))
+
+@app.route("/add-donor", methods=["GET", "POST"])
+def add_donor():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        full_name = request.form["full_name"]
+        phone = request.form["phone"]
+        email = request.form["email"]
+        blood_group = request.form["blood_group"]
+        date_of_birth = request.form["date_of_birth"] or None
+        last_donation_date = request.form["last_donation_date"] or None
+        city = request.form["city"]
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor()
+
+            try:
+                query = """
+                    INSERT INTO donors (
+                        full_name, phone, email, blood_group,
+                        date_of_birth, last_donation_date, city
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """
+
+                values = (
+                    full_name, phone, email, blood_group,
+                    date_of_birth, last_donation_date, city
+                )
+
+                cursor.execute(query, values)
+                connection.commit()
+
+                flash("Donor registered successfully!", "success")
+                return redirect(url_for("add_donor"))
+
+            except Exception as e:
+                connection.rollback()
+                print("Donor Registration Error:", e)
+                flash("Donor registration failed!", "danger")
+
+            finally:
+                cursor.close()
+                connection.close()
+
+        else:
+            flash("Database connection failed!", "danger")
+
+    return render_template("add_donor.html")
+@app.route("/donors")
+def donors():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor(dictionary=True)
+
+        try:
+            cursor.execute(
+                "SELECT * FROM donors ORDER BY donor_id DESC"
+            )
+
+            donor_list = cursor.fetchall()
+
+            return render_template(
+                "donors.html",
+                donors=donor_list
+            )
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("dashboard"))
+@app.route("/search-donors", methods=["GET", "POST"])
+def search_donors():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    donor_list = []
+
+    if request.method == "POST":
+
+        blood_group = request.form["blood_group"]
+        city = request.form.get("city", "").strip()
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor(dictionary=True)
+
+            try:
+                query = """
+                    SELECT * FROM donors
+                    WHERE blood_group = %s
+                    AND availability = TRUE
+                """
+
+                values = [blood_group]
+
+                if city:
+                    query += " AND city LIKE %s"
+                    values.append("%" + city + "%")
+
+                query += " ORDER BY donor_id DESC"
+
+                cursor.execute(query, tuple(values))
+                donor_list = cursor.fetchall()
+
+            finally:
+                cursor.close()
+                connection.close()
+
+    return render_template(
+        "search_donors.html",
+        donors=donor_list
+    )
+@app.route("/update-availability/<int:donor_id>", methods=["POST"])
+def update_availability(donor_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    availability = request.form.get("availability")
+
+    if availability not in ["0", "1"]:
+        flash("Invalid availability status!", "danger")
+        return redirect(url_for("donors"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(
+                """
+                UPDATE donors
+                SET availability = %s
+                WHERE donor_id = %s
+                """,
+                (int(availability), donor_id)
+            )
+
+            connection.commit()
+            flash("Donor availability updated successfully!", "success")
+
+        except Exception as e:
+            connection.rollback()
+            print("Availability Update Error:", e)
+            flash("Unable to update availability!", "danger")
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    return redirect(url_for("donors"))
+@app.route("/add-request", methods=["GET", "POST"])
+def add_request():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        patient_name = request.form["patient_name"]
+        blood_group = request.form["blood_group"]
+        units_required = request.form["units_required"]
+        hospital_name = request.form["hospital_name"]
+        city = request.form["city"]
+        contact_number = request.form["contact_number"]
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor()
+
+            try:
+                query = """
+                    INSERT INTO blood_requests (
+                        patient_name, blood_group, units_required,
+                        hospital_name, city, contact_number
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """
+
+                values = (
+                    patient_name, blood_group, units_required,
+                    hospital_name, city, contact_number
+                )
+
+                cursor.execute(query, values)
+                connection.commit()
+
+                flash("Blood request submitted successfully!", "success")
+                return redirect(url_for("add_request"))
+
+            except Exception as e:
+                connection.rollback()
+                print("Blood Request Error:", e)
+                flash("Unable to submit blood request!", "danger")
+
+            finally:
+                cursor.close()
+                connection.close()
+
+        else:
+            flash("Database connection failed!", "danger")
+
+    return render_template("add_request.html")
+
+@app.route("/blood-requests")
+def blood_requests():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor(dictionary=True)
+
+        try:
+            cursor.execute(
+                """
+                SELECT * FROM blood_requests
+                ORDER BY request_id DESC
+                """
+            )
+
+            request_list = cursor.fetchall()
+
+            return render_template(
+                "blood_requests.html",
+                requests=request_list
+            )
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("dashboard"))
+@app.route("/add-camp", methods=["GET", "POST"])
+def add_camp():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+
+        camp_name = request.form["camp_name"]
+        location = request.form["location"]
+        camp_date = request.form["camp_date"]
+        organizer = request.form["organizer"]
+        contact_number = request.form["contact_number"]
+
+        connection = get_db_connection()
+
+        if connection:
+            cursor = connection.cursor()
+
+            try:
+                cursor.execute(
+                    """
+                    INSERT INTO donation_camps
+                    (camp_name, location, camp_date, organizer, contact_number)
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    (camp_name, location, camp_date, organizer, contact_number)
+                )
+
+                connection.commit()
+
+                flash("Donation Camp Added Successfully!", "success")
+
+                return redirect(url_for("dashboard"))
+
+            finally:
+                cursor.close()
+                connection.close()
+
+        flash("Database connection failed!", "danger")
+
+    return render_template("add_camp.html")
+@app.route("/donation-camps")
+def donation_camps():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor(dictionary=True)
+
+        try:
+            cursor.execute(
+                """
+                SELECT * FROM donation_camps
+                ORDER BY camp_id DESC
+                """
+            )
+
+            camps = cursor.fetchall()
+
+            return render_template(
+                "donation_camps.html",
+                camps=camps
+            )
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    flash("Database connection failed!", "danger")
+    return redirect(url_for("dashboard"))
+@app.route("/update-camp-status/<int:camp_id>", methods=["POST"])
+def update_camp_status(camp_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    camp_status = request.form["camp_status"]
+
+    allowed_status = ["Upcoming", "Completed", "Cancelled"]
+
+    if camp_status not in allowed_status:
+        flash("Invalid camp status!", "danger")
+        return redirect(url_for("donation_camps"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(
+                """
+                UPDATE donation_camps
+                SET camp_status = %s
+                WHERE camp_id = %s
+                """,
+                (camp_status, camp_id)
+            )
+
+            connection.commit()
+
+            flash("Donation Camp Status Updated Successfully!", "success")
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    else:
+        flash("Database connection failed!", "danger")
+
+    return redirect(url_for("donation_camps"))
+@app.route("/update-request-status/<int:request_id>", methods=["POST"])
+def update_request_status(request_id):
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    request_status = request.form["request_status"]
+
+    allowed_status = ["Pending", "Completed", "Cancelled"]
+
+    if request_status not in allowed_status:
+        flash("Invalid request status!", "danger")
+        return redirect(url_for("blood_requests"))
+
+    connection = get_db_connection()
+
+    if connection:
+        cursor = connection.cursor()
+
+        try:
+            cursor.execute(
+                """
+                UPDATE blood_requests
+                SET request_status = %s
+                WHERE request_id = %s
+                """,
+                (request_status, request_id)
+            )
+
+            connection.commit()
+
+            flash("Blood Request Status Updated Successfully!", "success")
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    else:
+        flash("Database connection failed!", "danger")
+
+    return redirect(url_for("blood_requests"))
 
 if __name__ == "__main__":
     app.run(debug=True)

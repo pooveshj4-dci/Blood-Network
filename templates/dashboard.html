@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Dashboard - Smart Blood Network</title>
+</head>
+<body>
+<div class="dashboard-container">
+    <h1>Smart Blood Network</h1>
+
+    <h2>Welcome, {{ full_name }}!</h2>
+    <p>Role: {{ role }}</p>
+
+    <hr>
+
+    <h3>Dashboard</h3>
+<h3>Dashboard Statistics</h3>
+
+<div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Total Donors</h3>
+        <p>{{ total_donors }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Available Donors</h3>
+        <p>{{ available_donors }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Blood Requests</h3>
+        <p>{{ total_requests }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending Requests</h3>
+        <p>{{ pending_requests }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Donation Camps</h3>
+        <p>{{ total_camps }}</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Upcoming Camps</h3>
+        <p>{{ upcoming_camps }}</p>
+    </div>
+
+</div>
+   <p>
+    <a href="{{ url_for('add_donor') }}">Register New Donor</a>
+</p>
+<p>
+    <a href="{{ url_for('donors') }}">View All Donors</a>
+</p>
+<p>
+    <a href="{{ url_for('search_donors') }}">Search Blood Donors</a>
+</p>
+<p>
+    <a href="{{ url_for('add_request') }}">Add Blood Request</a>
+</p>
+
+<p>
+    <a href="{{ url_for('blood_requests') }}">View Blood Requests</a>
+</p>
+
+<p>
+    <a href="{{ url_for('add_camp') }}">Add Donation Camp</a>
+</p>
+
+<p>
+    <a href="{{ url_for('donation_camps') }}">View Donation Camps</a>
+</p>
+<hr>
+
+<h3>Blood Group Statistics</h3>
+
+{% if blood_group_stats %}
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>Blood Group</th>
+        <th>Total Donors</th>
+    </tr>
+
+    {% for item in blood_group_stats %}
+
+    <tr>
+        <td>{{ item.blood_group }}</td>
+        <td>{{ item.total }}</td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+{% else %}
+
+<p>No Blood Group Data Available.</p>
+
+{% endif %}
+ </div>   
+    <hr>
+
+    <a href="{{ url_for('logout') }}">Logout</a>
+
+</body>
+</html>
