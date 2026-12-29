@@ -1,3 +1,5 @@
+import email
+
 from flask import Flask
 from config import SECRET_KEY
 from database import get_db_connection
@@ -204,13 +206,39 @@ def add_donor():
 
     if request.method == "POST":
 
-        full_name = request.form["full_name"]
-        phone = request.form["phone"]
-        email = request.form["email"]
-        blood_group = request.form["blood_group"]
-        date_of_birth = request.form["date_of_birth"] or None
-        last_donation_date = request.form["last_donation_date"] or None
-        city = request.form["city"]
+      
+        full_name = request.form.get("full_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip()
+        blood_group = request.form.get("blood_group", "").strip()
+        date_of_birth = request.form.get("date_of_birth") or None
+        last_donation_date = request.form.get("last_donation_date") or None
+        city = request.form.get("city", "").strip()
+
+        # Name Validation
+        if not full_name:
+            flash("Full name is required!", "danger")
+            return render_template("add_donor.html")
+
+        # Phone Validation
+        if not phone.isdigit() or len(phone) != 10:
+            flash("Enter a valid 10-digit phone number!", "danger")
+            return render_template("add_donor.html")
+
+        # Blood Group Validation
+        valid_groups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+
+        if blood_group not in valid_groups:
+            flash("Select a valid blood group!", "danger")
+            return render_template("add_donor.html")
+        if email:
+            if "@" not in email or "." not in email.split("@")[-1]:
+                flash("Enter a valid email address!", "danger")
+                return render_template("add_donor.html")
+        # City Validation
+        if not city:
+            flash("City is required!", "danger")
+            return render_template("add_donor.html")
 
         connection = get_db_connection()
 
