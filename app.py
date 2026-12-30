@@ -12,10 +12,8 @@ app.secret_key = SECRET_KEY
 
 @app.route("/")
 def home():
-    return """
-    <h1>Smart Blood Network</h1>
-    <p>Welcome to Blood Donation Management System</p>
-    """
+    return render_template("index.html")
+
 @app.route("/test-db")
 def test_database():
     connection = get_db_connection()
