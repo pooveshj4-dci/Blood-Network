@@ -235,6 +235,18 @@ def add_donor():
             if "@" not in email or "." not in email.split("@")[-1]:
                 flash("Enter a valid email address!", "danger")
                 return render_template("add_donor.html")
+                # Date Validation
+        from datetime import date
+
+        today = date.today()
+
+        if date_of_birth and date.fromisoformat(date_of_birth) > today:
+            flash("Date of birth cannot be in the future!", "danger")
+            return render_template("add_donor.html")
+
+        if last_donation_date and date.fromisoformat(last_donation_date) > today:
+            flash("Last donation date cannot be in the future!", "danger")
+            return render_template("add_donor.html")
         # City Validation
         if not city:
             flash("City is required!", "danger")
@@ -538,12 +550,47 @@ def add_request():
 
     if request.method == "POST":
 
-        patient_name = request.form["patient_name"]
-        blood_group = request.form["blood_group"]
-        units_required = request.form["units_required"]
-        hospital_name = request.form["hospital_name"]
-        city = request.form["city"]
-        contact_number = request.form["contact_number"]
+        
+        patient_name = request.form.get("patient_name", "").strip()
+        blood_group = request.form.get("blood_group", "").strip()
+        units_required = request.form.get("units_required", "").strip()
+        hospital_name = request.form.get("hospital_name", "").strip()
+        city = request.form.get("city", "").strip()
+        contact_number = request.form.get("contact_number", "").strip()
+
+        # Patient Name Validation
+        if not patient_name:
+            flash("Patient name is required!", "danger")
+            return render_template("add_request.html")
+
+        # Blood Group Validation
+        valid_groups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+
+        if blood_group not in valid_groups:
+            flash("Select a valid blood group!", "danger")
+            return render_template("add_request.html")
+
+        # Units Required Validation
+        if not units_required.isdigit() or int(units_required) <= 0:
+            flash("Enter a valid number of blood units!", "danger")
+            return render_template("add_request.html")
+
+        units_required = int(units_required)
+
+        # Hospital Name Validation
+        if not hospital_name:
+            flash("Hospital name is required!", "danger")
+            return render_template("add_request.html")
+
+        # City Validation
+        if not city:
+            flash("City is required!", "danger")
+            return render_template("add_request.html")
+
+        # Contact Number Validation
+        if not contact_number.isdigit() or len(contact_number) != 10:
+            flash("Enter a valid 10-digit contact number!", "danger")
+            return render_template("add_request.html")
 
         connection = get_db_connection()
 
