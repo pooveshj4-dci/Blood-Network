@@ -1,39 +1,45 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <title>Login - Smart Blood Network</title>
 </head>
-<body>
+<body class="auth-split-page">
 
-    <h1>Smart Blood Network</h1>
-    <h2>Login</h2>
+    <div class="auth-wrapper">
+        <!-- Left Side: Blood Donation Illustration -->
+        <div class="auth-illustration">
+            <img src="{{ url_for('static', filename='images/blood-donation.png') }}" alt="Smart Blood Network Illustration">
+        </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+        <!-- Right Side: Login Card -->
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <a href="#" class="auth-tab active">Login</a>
+                <a href="{{ url_for('register') }}" class="auth-tab">Register</a>
+            </div>
 
-    <form method="POST">
+            <h2 class="auth-title">Login</h2>
 
-        <label>Email</label><br>
-        <input type="email" name="email" required><br><br>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <p class="flash-msg {{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
 
-        <label>Password</label><br>
-        <input type="password" name="password" required><br><br>
-
-        <button type="submit">Login</button>
-
-    </form>
-
-    <p>Don't have an account?
-        <a href="{{ url_for('register') }}">Register</a>
-    </p>
+            <form method="POST" class="auth-form">
+                <input type="email" name="email" placeholder="Enter Your Email" required>
+                <input type="password" name="password" placeholder="Enter Your Password" required>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+        </div>
+    </div>
 
 </body>
 </html>

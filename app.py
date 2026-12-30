@@ -8,6 +8,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 
 @app.route("/")
@@ -67,6 +69,7 @@ def register():
             flash("Database connection failed!", "danger")
 
     return render_template("register.html")
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
@@ -89,7 +92,7 @@ def login():
                 user = cursor.fetchone()
 
                 if user and check_password_hash(user["password"], password):
-
+                    session.clear()
                     session["user_id"] = user["user_id"]
                     session["full_name"] = user["full_name"]
                     session["role"] = user["role"]
@@ -186,7 +189,7 @@ def dashboard():
     flash("Database connection failed!", "danger")
     return redirect(url_for("login"))
 
-    return redirect(url_for("login"))
+    
 @app.route("/logout")
 def logout():
 
@@ -714,13 +717,46 @@ def add_camp():
 
     if request.method == "POST":
 
-        camp_name = request.form["camp_name"]
-        location = request.form["location"]
-        camp_date = request.form["camp_date"]
-        organizer = request.form["organizer"]
-        contact_number = request.form["contact_number"]
+      
+        camp_name = request.form.get("camp_name", "").strip()
+        location = request.form.get("location", "").strip()
+        camp_date = request.form.get("camp_date", "").strip()
+        organizer = request.form.get("organizer", "").strip()
+        contact_number = request.form.get("contact_number", "").strip()
+
+        # Camp Name Validation
+        if not camp_name:
+            flash("Camp name is required!", "danger")
+            return render_template("add_camp.html")
+
+        # Location Validation
+        if not location:
+            flash("Camp location is required!", "danger")
+            return render_template("add_camp.html")
+
+        # Camp Date Validation
+        from datetime import date
+
+        if not camp_date:
+            flash("Camp date is required!", "danger")
+            return render_template("add_camp.html")
+
+        if date.fromisoformat(camp_date) < date.today():
+            flash("Camp date cannot be in the past!", "danger")
+            return render_template("add_camp.html")
+
+        # Organizer Validation
+        if not organizer:
+            flash("Organizer name is required!", "danger")
+            return render_template("add_camp.html")
+
+        # Contact Number Validation
+        if not contact_number.isdigit() or len(contact_number) != 10:
+            flash("Enter a valid 10-digit contact number!", "danger")
+            return render_template("add_camp.html")
 
         connection = get_db_connection()
+
 
         if connection:
             cursor = connection.cursor()
