@@ -1,76 +1,379 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Search Blood Donors - Smart Blood Network</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #c9233a;
+            --red-dark: #a3162b;
+            --red-glow: rgba(201, 35, 58, 0.28);
+            --red-soft: #fff0f2;
+            --ink: #182235;
+            --text: #334155;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --bg: #f6f7fb;
+            --shadow-lg: 0 20px 48px -8px rgba(15, 23, 42, 0.12);
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.97) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 var(--red-glow); }
+            70% { box-shadow: 0 0 0 10px rgba(201, 35, 58, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(201, 35, 58, 0); }
+        }
+
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: clamp(20px, 4vw, 44px) 18px;
+            font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            line-height: 1.5;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(255, 224, 230, 0.78) 0%, transparent 32%),
+                radial-gradient(circle at 92% 88%, rgba(255, 232, 236, 0.78) 0%, transparent 30%),
+                var(--bg);
+        }
+
+        .page-card {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--line);
+            border-top: 5px solid var(--red);
+            border-radius: 22px;
+            padding: clamp(22px, 4vw, 36px);
+            box-shadow: var(--shadow-lg);
+            animation: scaleIn 0.5s var(--ease-spring) both;
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--red-soft);
+            color: var(--red);
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 5px 13px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+            animation: pulseRing 2.6s infinite;
+        }
+
+        .page-header h1 {
+            font-family: "Outfit", sans-serif;
+            font-size: clamp(1.55rem, 3vw, 2rem);
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+            padding: 20px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px solid var(--line);
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .form-group label span {
+            color: var(--red);
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 14px;
+            border: 1.5px solid #dbe2ea;
+            border-radius: 12px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 4px rgba(201, 35, 58, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            min-height: 46px;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e11d48 0%, var(--red) 55%, var(--red-dark) 100%);
+            color: #ffffff;
+            font-family: "DM Sans", sans-serif;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(201, 35, 58, 0.22);
+            transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+        }
+
+        .btn-primary::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 40%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: translateX(-120%) skewX(-20deg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(201, 35, 58, 0.32);
+        }
+
+        .btn-primary:hover::after {
+            animation: shimmerSweep 0.75s ease forwards;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 9px 18px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            background: #ffffff;
+            color: var(--text);
+            font-family: "DM Sans", sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            font-family: "Outfit", sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 14px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 18px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            border-bottom: 1.5px solid var(--line);
+        }
+
+        td {
+            padding: 14px 18px;
+            font-size: 0.93rem;
+            color: var(--text);
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fff9fa;
+        }
+
+        .donor-name {
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .blood-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--red-soft);
+            color: var(--red);
+            font-weight: 800;
+            font-size: 0.82rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            border: 1.5px dashed var(--line);
+            border-radius: 16px;
+            background: #f8fafc;
+            color: var(--muted);
+            font-size: 0.96rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 720px) {
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+            .btn-primary {
+                width: 100%;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <h1>Smart Blood Network</h1>
-    <h2>Search Blood Donors</h2>
+    <div class="page-card">
+        <div class="page-header">
+            <div>
+                <span class="badge">Smart Blood Network</span>
+                <h1>Search Blood Donors</h1>
+            </div>
 
-    <form method="POST">
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary">Back to Dashboard</a>
+        </div>
 
-        <label>Select Blood Group</label><br>
+        <form method="POST" class="search-form">
+            <div class="form-group">
+                <label for="blood_group">Select Blood Group <span>*</span></label>
+                <select id="blood_group" name="blood_group" required>
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
 
-        <select name="blood_group" required>
-            <option value="">Select Blood Group</option>
-            <option value="A+">A+</option>
-            <option value="A-">A-</option>
-            <option value="B+">B+</option>
-            <option value="B-">B-</option>
-            <option value="AB+">AB+</option>
-            <option value="AB-">AB-</option>
-            <option value="O+">O+</option>
-            <option value="O-">O-</option>
-            <label>City:</label>
-<input type="text" name="city" placeholder="Enter city (optional)">
-<br><br>
-        </select>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" placeholder="Enter city (optional)">
+            </div>
 
-        <button type="submit">Search Donors</button>
+            <button type="submit" class="btn-primary">Search Donors</button>
+        </form>
 
-    </form>
+        <h2 class="section-title">Available Donors</h2>
 
-    <hr>
-
-    <h3>Available Donors</h3>
-
-    {% if donors %}
-
-        <table border="1" cellpadding="10">
-
-            <tr>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Blood Group</th>
-                <th>City</th>
-            </tr>
-
-            {% for donor in donors %}
-
-            <tr>
-                <td>{{ donor.full_name }}</td>
-                <td>{{ donor.phone }}</td>
-                <td>{{ donor.blood_group }}</td>
-                <td>{{ donor.city or "-" }}</td>
-            </tr>
-
-            {% endfor %}
-
-        </table>
-
-    {% else %}
-
-        <p>No available donors found.</p>
-
-    {% endif %}
-
-    <br>
-
-    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        {% if donors %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Blood Group</th>
+                            <th>City</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for donor in donors %}
+                        <tr>
+                            <td class="donor-name">{{ donor.full_name }}</td>
+                            <td>{{ donor.phone }}</td>
+                            <td><span class="blood-pill">{{ donor.blood_group }}</span></td>
+                            <td>{{ donor.city or "-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                No available donors found.
+            </div>
+        {% endif %}
+    </div>
 
 </body>
 </html>

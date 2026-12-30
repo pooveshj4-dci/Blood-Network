@@ -1,67 +1,305 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Donor</title>
+    <title>Edit Donor - Smart Blood Network</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #c9233a;
+            --red-dark: #a3162b;
+            --red-glow: rgba(201, 35, 58, 0.28);
+            --red-soft: #fff0f2;
+            --ink: #182235;
+            --text: #334155;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --bg: #f6f7fb;
+            --shadow-lg: 0 20px 48px -8px rgba(15, 23, 42, 0.12);
+            --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.96) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 var(--red-glow); }
+            70% { box-shadow: 0 0 0 10px rgba(201, 35, 58, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(201, 35, 58, 0); }
+        }
+
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: clamp(20px, 4vw, 44px) 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            line-height: 1.6;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(255, 224, 230, 0.78) 0%, transparent 32%),
+                radial-gradient(circle at 92% 88%, rgba(255, 232, 236, 0.78) 0%, transparent 30%),
+                var(--bg);
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--line);
+            border-top: 5px solid var(--red);
+            border-radius: 22px;
+            padding: clamp(24px, 4vw, 38px);
+            box-shadow: var(--shadow-lg);
+            animation: scaleIn 0.5s var(--ease-spring) both;
+        }
+
+        .form-header {
+            margin-bottom: 24px;
+        }
+
+        .form-badge {
+            display: inline-block;
+            background: var(--red-soft);
+            color: var(--red);
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 5px 13px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+            animation: pulseRing 2.6s infinite;
+        }
+
+        .form-header h1 {
+            font-family: "Outfit", sans-serif;
+            font-size: clamp(1.5rem, 3vw, 1.9rem);
+            font-weight: 800;
+            color: var(--ink);
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .form-header p {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        label span {
+            color: var(--red);
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 14px;
+            border: 1.5px solid #dbe2ea;
+            border-radius: 12px;
+            background: #ffffff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 4px rgba(201, 35, 58, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            min-height: 48px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e11d48 0%, var(--red) 55%, var(--red-dark) 100%);
+            color: #ffffff;
+            font-family: "DM Sans", sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(201, 35, 58, 0.22);
+            transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease;
+        }
+
+        .btn-primary::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 40%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: translateX(-120%) skewX(-20deg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(201, 35, 58, 0.32);
+        }
+
+        .btn-primary:hover::after {
+            animation: shimmerSweep 0.75s ease forwards;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 12px 18px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            background: #ffffff;
+            color: var(--text);
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 560px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <h1>Edit Donor Details</h1>
+    <div class="form-card">
+        <div class="form-header">
+            <span class="form-badge">Smart Blood Network</span>
+            <h1>Edit Donor Details</h1>
+            <p>Update contact information, blood group, or donation history for this donor.</p>
+        </div>
 
-    <form method="POST">
+        <form method="POST">
+            <div class="form-group">
+                <label for="full_name">Full Name <span>*</span></label>
+                <input type="text" id="full_name" name="full_name"
+                       value="{{ donor.full_name }}" required>
+            </div>
 
-        <label>Full Name</label>
-        <input type="text" name="full_name"
-               value="{{ donor.full_name }}" required>
-        <br><br>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Phone <span>*</span></label>
+                    <input type="text" id="phone" name="phone"
+                           value="{{ donor.phone }}" required>
+                </div>
 
-        <label>Phone</label>
-        <input type="text" name="phone"
-               value="{{ donor.phone }}" required>
-        <br><br>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email"
+                           value="{{ donor.email or '' }}">
+                </div>
+            </div>
 
-        <label>Email</label>
-        <input type="email" name="email"
-               value="{{ donor.email or '' }}">
-        <br><br>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="blood_group">Blood Group <span>*</span></label>
+                    <select id="blood_group" name="blood_group" required>
+                        {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                            <option value="{{ group }}"
+                                {% if donor.blood_group == group %}selected{% endif %}>
+                                {{ group }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
 
-        <label>Blood Group</label>
-        <select name="blood_group" required>
-            {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
-                <option value="{{ group }}"
-                    {% if donor.blood_group == group %}selected{% endif %}>
-                    {{ group }}
-                </option>
-            {% endfor %}
-        </select>
-        <br><br>
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city"
+                           value="{{ donor.city or '' }}">
+                </div>
+            </div>
 
-        <label>Date of Birth</label>
-        <input type="date" name="date_of_birth"
-               value="{{ donor.date_of_birth or '' }}">
-        <br><br>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date_of_birth">Date of Birth</label>
+                    <input type="date" id="date_of_birth" name="date_of_birth"
+                           value="{{ donor.date_of_birth or '' }}">
+                </div>
 
-        <label>Last Donation Date</label>
-        <input type="date" name="last_donation_date"
-               value="{{ donor.last_donation_date or '' }}">
-        <br><br>
+                <div class="form-group">
+                    <label for="last_donation_date">Last Donation Date</label>
+                    <input type="date" id="last_donation_date" name="last_donation_date"
+                           value="{{ donor.last_donation_date or '' }}">
+                </div>
+            </div>
 
-        <label>City</label>
-        <input type="text" name="city"
-               value="{{ donor.city or '' }}">
-        <br><br>
-
-        <button type="submit">Update Donor</button>
-
-    </form>
-
-    <br>
-
-    <a href="{{ url_for('donor_details', donor_id=donor.donor_id) }}">
-        Back to Donor Details
-    </a>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">Update Donor</button>
+                <a href="{{ url_for('donor_details', donor_id=donor.donor_id) }}" class="btn-secondary">
+                    Back to Donor Details
+                </a>
+            </div>
+        </form>
+    </div>
 
 </body>
 </html>
